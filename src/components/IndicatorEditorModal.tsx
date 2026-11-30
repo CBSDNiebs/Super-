@@ -23,6 +23,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
   const [group, setGroup] = useState('District-selected');
   const [familyQuestion, setFamilyQuestion] = useState('');
   const [definition, setDefinition] = useState('');
+  const [whyImportant, setWhyImportant] = useState('');
   const [methodNote, setMethodNote] = useState('');
   const [target, setTarget] = useState('75.0');
   const [targetStatus, setTargetStatus] = useState<TargetStatus>('Adopted');
@@ -35,6 +36,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
       setGroup(indicator.group);
       setFamilyQuestion(indicator.familyQuestion);
       setDefinition(indicator.definition);
+      setWhyImportant(indicator.whyImportant || '');
       setMethodNote(indicator.methodNote);
       setTarget(indicator.target.toFixed(1));
       setTargetStatus(indicator.targetStatus);
@@ -50,6 +52,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
       setGroup('District-selected');
       setFamilyQuestion('');
       setDefinition('');
+      setWhyImportant('');
       setMethodNote('District-reported local indicator.');
       setTarget('80.0');
       setTargetStatus('Draft');
@@ -92,9 +95,11 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
         familyQuestion:
           familyQuestion.trim() || `How is the district performing on ${trimmedName}?`,
         definition: definition.trim() || 'District performance indicator.',
+        whyImportant: whyImportant.trim() || undefined,
         methodNote: methodNote.trim() || 'District-level results for all students.',
         target: cleanTarget,
         targetStatus,
+        targetGoalLabel: indicator?.targetGoalLabel,
         values: parsedValues,
         customSourceLinks: indicator?.customSourceLinks,
       },
@@ -200,6 +205,19 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">
+            Why it’s important (optional)
+          </label>
+          <textarea
+            rows={2}
+            value={whyImportant}
+            onChange={(e) => setWhyImportant(e.target.value)}
+            placeholder="Explain why this KPI matters for student progress."
+            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-sky-600"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">
             Methodology note
           </label>
           <input
@@ -214,7 +232,7 @@ export const IndicatorEditorModal: React.FC<IndicatorEditorModalProps> = ({
           <span className="block text-xs font-semibold text-slate-700 mb-1.5">
             Yearly rates (%) — leave blank if pending
           </span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             {years.map((yr, idx) => (
               <label key={yr} className="block">
                 <span className="block text-xs text-slate-600 mb-1 tabular-nums">

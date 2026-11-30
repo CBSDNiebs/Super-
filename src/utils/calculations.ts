@@ -26,10 +26,20 @@ export function computeComparisonForIndicator(
   if (odeIndex === null) {
     return {
       name:
-        peerSelection === 'median'
+        peerSelection === 'oregon-statewide'
+          ? 'Oregon Statewide (All Students)'
+          : peerSelection === 'median'
           ? 'Other districts’ median'
           : odeDistrictData.districts[peerSelection]?.name || 'Comparison district',
       rates: Array.from({ length: yearsCount }, () => null),
+    };
+  }
+
+  if (peerSelection === 'oregon-statewide') {
+    const rawRates = odeDistrictData.statewideAverages[odeIndex] || [];
+    return {
+      name: 'Oregon Statewide (All Students)',
+      rates: Array.from({ length: yearsCount }, (_, y) => rawRates[y] ?? null),
     };
   }
 
@@ -141,19 +151,43 @@ export function interpolateResultColor(
   return `rgb(${nr}, ${ng}, ${nb})`;
 }
 
+export function lightenResultColor(
+  rate: number,
+  target: number,
+  goalColor: string,
+  lowColor: string,
+  whiteRatio: number
+): string {
+  const base = interpolateResultColor(rate, target, goalColor, lowColor);
+  const match = base.match(/\d+/g);
+  const [r, g, b] = match
+    ? [Number(match[0]), Number(match[1]), Number(match[2])]
+    : hexToRgb(base);
+  const w = Math.max(0, Math.min(0.92, whiteRatio));
+  const nr = Math.round(r + (255 - r) * w);
+  const ng = Math.round(g + (255 - g) * w);
+  const nb = Math.round(b + (255 - b) * w);
+  return `rgb(${nr}, ${ng}, ${nb})`;
+}
+
 export function exportDashboardToCsv(
   state: DashboardState,
   includeComparison: boolean,
-  peerSelection: string
+  peerSelection: string,
+  indicatorsOverride?: KpiIndicator[],
+  tabSlug?: string
 ) {
+  const exportList = indicatorsOverride || state.indicators;
+  const targetColLabel = tabSlug && tabSlug !== 'pgts' ? 'Coos Bay KPI goal (%)' : '2029–30 statewide target (%)';
+
   const headers = [
     'Group',
     'Indicator',
     'Definition',
     ...state.years.map((year) => `${year} district rate (%)`),
     'Latest status',
-    '2029–30 statewide target (%)',
-    'State target status',
+    targetColLabel,
+    'Target status',
   ];
 
   if (includeComparison) {
@@ -165,7 +199,7 @@ export function exportDashboardToCsv(
 
   const rows: string[][] = [headers];
 
-  state.indicators.forEach((indicator) => {
+  exportList.forEach((indicator) => {
     const summary = computeIndicatorSummary(indicator, state.years);
     const row: string[] = [
       indicator.group,
@@ -214,8 +248,9 @@ export function exportDashboardToCsv(
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+  const suffix = tabSlug ? `-${tabSlug}` : '';
   link.href = url;
-  link.download = `${slug || 'district'}-${state.metadata.cycleLabel.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.csv`;
+  link.download = `${slug || 'district'}${suffix}-kpis.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

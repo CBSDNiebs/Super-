@@ -8,6 +8,7 @@ interface BoardSummaryModalProps {
   onClose: () => void;
   indicators: KpiIndicator[];
   years: string[];
+  goalColumnLabel?: string;
   isEditMode: boolean;
   onChangeValue: (indicatorId: string, yearIndex: number, value: number | null) => void;
   onChangeTarget: (indicatorId: string, target: number) => void;
@@ -19,6 +20,7 @@ export const BoardSummaryModal: React.FC<BoardSummaryModalProps> = ({
   onClose,
   indicators,
   years,
+  goalColumnLabel = 'Oregon goal',
   isEditMode,
   onChangeValue,
   onChangeTarget,
@@ -31,7 +33,7 @@ export const BoardSummaryModal: React.FC<BoardSummaryModalProps> = ({
     <ModalShell
       open={open}
       onClose={onClose}
-      title="Board summary"
+      title="Summary"
       maxWidthClass={showInputs ? 'max-w-5xl' : 'max-w-4xl'}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -71,7 +73,7 @@ export const BoardSummaryModal: React.FC<BoardSummaryModalProps> = ({
                     </th>
                   ))}
                   <th scope="col" className="px-2 py-2.5 text-right">
-                    Oregon goal (%)
+                    {goalColumnLabel} (%)
                   </th>
                 </>
               ) : (
@@ -83,7 +85,7 @@ export const BoardSummaryModal: React.FC<BoardSummaryModalProps> = ({
                     Annual change
                   </th>
                   <th scope="col" className="px-3 py-2.5 text-right">
-                    Oregon goal
+                    {goalColumnLabel}
                   </th>
                   <th scope="col" className="px-3 py-2.5 text-right">
                     Distance to goal
@@ -152,7 +154,7 @@ export const BoardSummaryModal: React.FC<BoardSummaryModalProps> = ({
                           step="0.1"
                           min="0"
                           max="100"
-                          aria-label={`${ind.name} Oregon goal`}
+                          aria-label={`${ind.name} ${goalColumnLabel}`}
                           value={ind.target}
                           onChange={(e) => {
                             const parsed = parseFloat(e.target.value);
@@ -176,7 +178,7 @@ export const BoardSummaryModal: React.FC<BoardSummaryModalProps> = ({
                         {summary.annualChangeText}
                       </td>
                       <td className="px-3 py-2.5 text-right text-slate-700">
-                        {ind.target.toFixed(1)}%
+                        {ind.targetGoalLabel ? ind.targetGoalLabel.replace(/^Coos Bay goal · /i, '') : `${ind.target.toFixed(1)}%`}
                         {ind.targetStatus === 'Draft' ? ' (draft)' : ''}
                       </td>
                       <td

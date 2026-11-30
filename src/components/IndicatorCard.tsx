@@ -6,13 +6,14 @@ import {
   Pencil,
   Trash2,
 } from 'lucide-react';
+import type { RateValue } from '../data/odeDistrictData';
 import type {
   AppearanceSettings,
   KpiIndicator,
   PeerSeries,
   ViewMode,
 } from '../types/dashboard';
-import { computeIndicatorSummary, formatRate } from '../utils/calculations';
+import { computeIndicatorSummary, lightenResultColor } from '../utils/calculations';
 import { TrendChartSvg } from './TrendChartSvg';
 
 interface IndicatorCardProps {
@@ -25,6 +26,8 @@ interface IndicatorCardProps {
   viewMode: ViewMode;
   peer: PeerSeries | null;
   statewideHighlightId: string;
+  statewideAverageRates?: RateValue[];
+  targetLabelPrefix?: string;
   appearance: AppearanceSettings;
   isEditMode: boolean;
   compact: boolean;
@@ -46,6 +49,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
   viewMode,
   peer,
   statewideHighlightId,
+  statewideAverageRates,
+  targetLabelPrefix = 'Oregon 2029–30',
   appearance,
   isEditMode,
   compact,
@@ -79,7 +84,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
     if (latestSameIdx < 0) {
       return (
         <div className="mt-1.5 text-xs text-slate-600 leading-relaxed">
-          <span className="font-semibold text-[#275b98]">◇ {peer.name}</span>
+          <span className="font-semibold text-slate-700">◇ {peer.name}</span>
           <br />
           No exact same-year comparison available.
         </div>
@@ -88,6 +93,13 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
 
     const peerRate = peer.rates[latestSameIdx] as number;
     const distRate = indicator.values[latestSameIdx] as number;
+    const peerColor = lightenResultColor(
+      peerRate,
+      indicator.target,
+      appearance.goal,
+      appearance.low,
+      0.35
+    );
     const gap = Math.round((distRate - peerRate) * 10);
     const diffText =
       gap === 0
@@ -99,7 +111,9 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
 
     return (
       <div className="mt-1.5 text-xs text-slate-600 leading-relaxed tabular-nums">
-        <span className="font-semibold text-[#275b98]">◇ {peer.name}</span>
+        <span className="font-semibold" style={{ color: peerColor }}>
+          ◇ {peer.name}
+        </span>
         <br />
         {years[latestSameIdx]} · {districtShortName} {diffText}
         {peerCount ? ` · ${peerCount} districts` : ''}
@@ -114,19 +128,10 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
         compact ? 'py-3' : 'py-5'
       } flex flex-col`}
     >
-      {/* Header row: quiet kicker + title + functional actions */}
-      <div className="flex items-start justify-between gap-3 mb-2">
-        <div className="min-w-0">
-          {!compact && (
-            <div className="text-xs text-slate-500 flex items-center gap-1.5 mb-0.5">
-              <span>{indicator.group}</span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">
-                {indicator.targetStatus} 2029–30 goal {indicator.target.toFixed(1)}%
-              </span>
-            </div>
-          )}
-          <div className="flex items-center gap-1.5">
+      {/* Header row: title + i-ball on left, edit controls on right */}
+      <div className="mb-2">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 flex items-center gap-1.5">
             <h2
               className={`font-semibold tracking-tight leading-snug ${
                 compact ? 'text-base' : 'text-lg md:text-xl'
@@ -145,23 +150,9 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               <Info className="w-4 h-4" />
             </button>
           </div>
-        </div>
 
-        {/* Summary metric on right or edit controls */}
-        <div className="flex items-center gap-1 shrink-0">
-          {!isEditMode ? (
-            !compact && (
-              <div className="text-right tabular-nums">
-                <div className="text-sm font-semibold text-slate-800 whitespace-nowrap">
-                  {summary.latest !== null ? formatRate(summary.latest) : 'Pending'}
-                </div>
-                <div className="text-xs text-slate-500 whitespace-nowrap">
-                  {summary.gapText}
-                </div>
-              </div>
-            )
-          ) : (
-            <div className="no-print flex items-center gap-1">
+          {isEditMode && (
+            <div className="no-print flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={() => onMoveIndicator(index, -1)}
@@ -203,6 +194,17 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
             </div>
           )}
         </div>
+        <div
+          className={`mt-0.5 text-left tabular-nums text-xs sm:text-sm font-semibold ${
+            summary.distance === null
+              ? 'text-slate-400'
+              : summary.distance > 0.04
+              ? 'text-red-700'
+              : 'text-emerald-700'
+          }`}
+        >
+          {summary.gapText}
+        </div>
       </div>
 
       {/* SVG Trend Chart */}
@@ -214,6 +216,8 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
         viewMode={viewMode}
         peer={peer}
         statewideHighlightId={statewideHighlightId}
+        statewideAverageRates={statewideAverageRates}
+        targetLabelPrefix={targetLabelPrefix}
         appearance={appearance}
         isEditMode={isEditMode}
         compact={compact}
@@ -254,7 +258,7 @@ export const IndicatorCard: React.FC<IndicatorCardProps> = ({
               />
             </label>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
             {years.map((year, yIdx) => {
               const val = indicator.values[yIdx];
               const isSelected = activeYearIndex === yIdx;

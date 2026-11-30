@@ -8,6 +8,7 @@ interface IndicatorInfoModalProps {
   indicator: KpiIndicator | null;
   years: string[];
   sources: SourceLink[];
+  isComponentTab?: boolean;
   onClose: () => void;
   onEditIndicator?: (indicator: KpiIndicator) => void;
 }
@@ -16,25 +17,26 @@ export const IndicatorInfoModal: React.FC<IndicatorInfoModalProps> = ({
   indicator,
   years,
   sources,
+  isComponentTab = false,
   onClose,
   onEditIndicator,
 }) => {
   if (!indicator) return null;
 
   const summary = computeIndicatorSummary(indicator, years);
-  const workbookEntries =
-    indicator.odeIndex !== null
-      ? Object.entries(odeDistrictData.sources[indicator.odeIndex] || {})
-      : [];
+  const statewideSeries =
+    !isComponentTab && indicator.odeIndex !== null
+      ? odeDistrictData.statewideAverages[indicator.odeIndex]
+      : null;
 
-  const relevantLinks: SourceLink[] = [];
-  if (sources[0]) relevantLinks.push(sources[0]);
-  if (sources[1]) relevantLinks.push(sources[1]);
-  if (indicator.id === 'four-year-graduation' && sources[3]) {
-    relevantLinks.push(sources[3]);
-  }
-  if (indicator.id === 'postsecondary-readiness' && sources[5]) {
-    relevantLinks.push(sources[5]);
+  let latestStateIdx = -1;
+  if (statewideSeries) {
+    for (let i = statewideSeries.length - 1; i >= 0; i--) {
+      if (typeof statewideSeries[i] === 'number' && Number.isFinite(statewideSeries[i])) {
+        latestStateIdx = i;
+        break;
+      }
+    }
   }
 
   return (
@@ -45,6 +47,28 @@ export const IndicatorInfoModal: React.FC<IndicatorInfoModalProps> = ({
       maxWidthClass="max-w-lg"
     >
       <div className="space-y-4 text-sm text-slate-700">
+        <div className="text-xs font-medium text-slate-500 flex flex-wrap items-center gap-1.5 tabular-nums">
+          <span>{indicator.group}</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {isComponentTab
+              ? indicator.targetGoalLabel || `Coos Bay goal ${indicator.target.toFixed(1)}%`
+              : `${indicator.targetStatus} 2029–30 goal ${indicator.target.toFixed(1)}%`}
+          </span>
+          {summary.distance !== null && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span
+                className={`font-semibold ${
+                  summary.distance > 0.04 ? 'text-red-700' : 'text-emerald-700'
+                }`}
+              >
+                {summary.gapText}
+              </span>
+            </>
+          )}
+        </div>
+
         <div>
           <h3 className="text-base font-semibold text-slate-900">
             {indicator.familyQuestion}
@@ -52,37 +76,41 @@ export const IndicatorInfoModal: React.FC<IndicatorInfoModalProps> = ({
           <p className="mt-1 text-base font-bold text-[#163c55] tabular-nums">
             {summary.latestText}
           </p>
-        </div>
-
-        <p className="leading-relaxed">{indicator.definition}</p>
-
-        <div className="pt-2 border-t border-slate-200 space-y-2">
-          <p className="text-slate-600">{indicator.methodNote}</p>
-
-          {workbookEntries.length > 0 && (
-            <p className="text-xs text-slate-600">
-              ODE workbooks{' '}
-              <span aria-hidden="true">·</span>{' '}
-              {workbookEntries.map(([yrIdx, url], idx) => (
-                <React.Fragment key={yrIdx}>
-                  {idx > 0 && <span aria-hidden="true"> · </span>}
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sky-800 underline underline-offset-2 hover:text-sky-950"
-                  >
-                    {years[Number(yrIdx)] || `Year ${Number(yrIdx) + 1}`}
-                  </a>
-                </React.Fragment>
-              ))}
+          {latestStateIdx >= 0 && statewideSeries && (
+            <p className="mt-0.5 text-xs text-slate-600 tabular-nums">
+              Oregon Statewide (All Students) in {years[latestStateIdx] ?? ''}:{' '}
+              <span className="font-semibold text-slate-800">
+                {Number(statewideSeries[latestStateIdx]).toFixed(1)}%
+              </span>
             </p>
           )}
         </div>
 
-        {relevantLinks.length > 0 && (
+        <div className="space-y-2.5">
+          <div>
+            <div className="text-xs font-semibold text-slate-500 mb-0.5">
+              What it measures
+            </div>
+            <p className="leading-relaxed">{indicator.definition}</p>
+          </div>
+
+          {indicator.whyImportant && (
+            <div>
+              <div className="text-xs font-semibold text-slate-500 mb-0.5">
+                Why it’s important
+              </div>
+              <p className="leading-relaxed">{indicator.whyImportant}</p>
+            </div>
+          )}
+        </div>
+
+        <div className="pt-2 border-t border-slate-200 space-y-2">
+          <p className="text-slate-600">{indicator.methodNote}</p>
+        </div>
+
+        {sources.length > 0 && (
           <ul className="list-disc pl-5 space-y-1 pt-2 border-t border-slate-200">
-            {relevantLinks.map((link) => (
+            {sources.map((link) => (
               <li key={link.id}>
                 <a
                   href={link.url}
