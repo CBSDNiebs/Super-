@@ -1,0 +1,6 @@
+{
+  "name": "Oregon School Pulse",
+  "description": "Editable Oregon Department of Education Key Performance Indicators dashboard for Coos Bay and Oregon school districts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
