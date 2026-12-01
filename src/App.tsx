@@ -635,21 +635,50 @@ export default function App() {
           </div>
         </header>
 
-        {/* Apple-style Segmented Goal Toggle: State | Elementary | Junior High | High School */}
+        {/* Goal Toggle: Drop-down on mobile, Apple-style Segmented Control on tablet/desktop */}
         <nav
           aria-label="KPI sections"
-          className="no-print pt-4 pb-1 flex items-center gap-3 overflow-x-auto"
+          className="no-print pt-4 pb-1 flex items-center gap-3 sm:overflow-x-auto"
         >
           <span
             id="goal-toggle-label"
-            className="text-xs sm:text-sm font-semibold text-slate-700 shrink-0"
+            className="text-sm font-semibold text-slate-700 shrink-0"
           >
             Goal
           </span>
+
+          {/* Mobile Drop-down Menu */}
+          <div className="sm:hidden relative flex-1 max-w-[240px]">
+            <select
+              aria-labelledby="goal-toggle-label"
+              value={activeTab}
+              onChange={(e) => {
+                setActiveTab(e.target.value as KpiTabId);
+                setGroupFilter('All');
+                setFilterOpen(false);
+              }}
+              className="w-full appearance-none pl-3.5 pr-9 py-2 text-sm font-semibold rounded-[10px] bg-slate-100 border border-slate-300/90 shadow-xs focus:outline-none focus:ring-2 focus:ring-sky-600"
+              style={{ color: activeTabMeta.accentHex }}
+            >
+              {(
+                ['pgts', 'district', 'elementary', 'junior-high', 'high-school'] as KpiTabId[]
+              ).map((tabId) => (
+                <option key={tabId} value={tabId}>
+                  {KPI_TAB_CONFIGS[tabId].tabLabel}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              className="pointer-events-none w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2"
+            />
+          </div>
+
+          {/* Desktop / Tablet Apple-style Segmented Toggle */}
           <div
             role="tablist"
             aria-labelledby="goal-toggle-label"
-            className="inline-flex items-center p-[3px] rounded-[10px] bg-slate-200/80 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)] shrink-0"
+            className="hidden sm:inline-flex items-center p-[3px] rounded-[10px] bg-slate-200/80 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)] shrink-0"
           >
             {(
               ['pgts', 'district', 'elementary', 'junior-high', 'high-school'] as KpiTabId[]
@@ -670,7 +699,7 @@ export default function App() {
                       setGroupFilter('All');
                       setFilterOpen(false);
                     }}
-                    className={`px-3.5 py-1.5 text-xs sm:text-[13px] rounded-[7.5px] transition-all duration-150 whitespace-nowrap shrink-0 ${
+                    className={`px-3.5 py-1.5 text-[13px] rounded-[7.5px] transition-all duration-150 whitespace-nowrap shrink-0 ${
                       isActive
                         ? `font-semibold ${meta.activeTabClass}`
                         : 'font-medium text-slate-600 hover:text-slate-900'
