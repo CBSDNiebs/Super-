@@ -95,7 +95,7 @@ export const KPI_TAB_CONFIGS: Record<KpiTabId, TabThemeMeta> = {
       'bg-white text-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.12),0_1px_1px_rgba(15,23,42,0.06)]',
     headerBgClass: 'bg-slate-50',
     headerBorderClass: 'border-slate-300',
-    graphicUrl: '/assets/aistudio/Screenshot_2026-11-30_3.09.14_PM_2a858f54.png',
+    graphicUrl: `${import.meta.env.BASE_URL}assets/aistudio/Screenshot_2026-11-30_3.09.14_PM_2a858f54.png`,
     overviewText:
       'Elementary KPI Goals track Coos Bay’s Grades K–6 foundational attendance, reading and math proficiency, student growth, and 3rd–6th grade music enrollment. Metrics with published ODE Elementary (Grades K–5) Report Card data are pre-filled; local-only metrics can be entered in Edit Mode.',
   },
@@ -108,7 +108,7 @@ export const KPI_TAB_CONFIGS: Record<KpiTabId, TabThemeMeta> = {
       'bg-white text-blue-700 shadow-[0_1px_3px_rgba(15,23,42,0.12),0_1px_1px_rgba(15,23,42,0.06)]',
     headerBgClass: 'bg-blue-50/70',
     headerBorderClass: 'border-blue-200',
-    graphicUrl: '/assets/aistudio/Screenshot_2026-11-30_3.09.22_PM_4cfdf8cc.png',
+    graphicUrl: `${import.meta.env.BASE_URL}assets/aistudio/Screenshot_2026-11-30_3.09.22_PM_4cfdf8cc.png`,
     overviewText:
       'Junior High KPI Goals track Coos Bay’s middle grades readiness across attendance, core class passing, reading/math/science proficiency, 8th grade Algebra 1 enrollment, and co-curricular participation. Metrics with published ODE Middle (Grades 6–8) Report Card data are pre-filled; local-only metrics are editable.',
   },
@@ -121,7 +121,7 @@ export const KPI_TAB_CONFIGS: Record<KpiTabId, TabThemeMeta> = {
       'bg-white text-purple-800 shadow-[0_1px_3px_rgba(15,23,42,0.12),0_1px_1px_rgba(15,23,42,0.06)]',
     headerBgClass: 'bg-purple-50/70',
     headerBorderClass: 'border-purple-200',
-    graphicUrl: '/assets/aistudio/Screenshot_2026-11-30_3.09.34_PM_849127e0.png',
+    graphicUrl: `${import.meta.env.BASE_URL}assets/aistudio/Screenshot_2026-11-30_3.09.34_PM_849127e0.png`,
     overviewText:
       'High School KPI Goals track Coos Bay’s Grades 9–12 attendance, Pre-ACT college readiness, AP & dual college credit enrollment, CTE concentrators, co-curricular involvement, and 9th grade on-track progress. Published ODE Grades 9–12 Report Card metrics are pre-filled; local metrics are editable.',
   },

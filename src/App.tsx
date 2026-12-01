@@ -596,7 +596,7 @@ export default function App() {
             <div className="shrink-0 w-14 h-12 flex items-center justify-center">
               {!logoFailed ? (
                 <img
-                  src="/district-logo.png"
+                  src={`${import.meta.env.BASE_URL}district-logo.png`}
                   alt={dashboard.metadata.districtName}
                   referrerPolicy="no-referrer"
                   onError={() => setLogoFailed(true)}
